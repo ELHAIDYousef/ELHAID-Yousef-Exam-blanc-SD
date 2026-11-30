@@ -1,0 +1,29 @@
+# Private files (never commit)
+examen-blanc-sd-cqrs-plan.md
+Examen blanc systèmes distribués.pdf
+/*.pdf
+CLAUDE-CODE-PROMPT.md
+output.txt
+CLAUDE.md
+.claude/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.DS_Store
+
+# Java / Maven
+target/
+HELP.md
+*.log
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Secrets
+.env
