@@ -1,6 +1,7 @@
 package net.elhaidyousef.customerservice.commands.aggregates;
 
 import net.elhaidyousef.customerservice.commands.commands.CreateCustomerCommand;
+import net.elhaidyousef.customerservice.config.CustomerConfigParams;
 import net.elhaidyousef.customerservice.commands.commands.UpdateCustomerCommand;
 import net.elhaidyousef.customerservice.events.CustomerCreatedEvent;
 import net.elhaidyousef.customerservice.events.CustomerUpdatedEvent;
@@ -27,8 +28,8 @@ public class CustomerAggregate {
     }
 
     @CommandHandler
-    public CustomerAggregate(CreateCustomerCommand command) {
-        check(command.getName(), command.getEmail());
+    public CustomerAggregate(CreateCustomerCommand command, CustomerConfigParams params) {
+        check(command.getName(), command.getEmail(), params);
         AggregateLifecycle.apply(new CustomerCreatedEvent(
                 command.getId(), command.getName(), command.getAddress(), command.getEmail(), command.getPhone()));
     }
@@ -43,8 +44,8 @@ public class CustomerAggregate {
     }
 
     @CommandHandler
-    public void handle(UpdateCustomerCommand command) {
-        check(command.getName(), command.getEmail());
+    public void handle(UpdateCustomerCommand command, CustomerConfigParams params) {
+        check(command.getName(), command.getEmail(), params);
         AggregateLifecycle.apply(new CustomerUpdatedEvent(
                 command.getId(), command.getName(), command.getAddress(), command.getEmail(), command.getPhone()));
     }
@@ -57,8 +58,9 @@ public class CustomerAggregate {
         this.phone = event.getPhone();
     }
 
-    private void check(String name, String email) {
+    private void check(String name, String email, CustomerConfigParams params) {
         if (name == null || name.isBlank()) throw new IllegalArgumentException("Name is required");
+        if (name.length() > params.getMaxNameLength()) throw new IllegalArgumentException("Name is longer than " + params.getMaxNameLength() + " characters");
         if (email == null || email.isBlank()) throw new IllegalArgumentException("Email is required");
     }
 }
