@@ -1,0 +1,12 @@
+<nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+  <a class="navbar-brand" routerLink="/orders"><i class="bi bi-box-seam me-2"></i>Order Management</a>
+  <ul class="navbar-nav me-auto">
+    <li class="nav-item"><a class="nav-link" routerLink="/customers" routerLinkActive="active">Customers</a></li>
+    <li class="nav-item"><a class="nav-link" routerLink="/categories" routerLinkActive="active">Categories</a></li>
+    <li class="nav-item"><a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a></li>
+    <li class="nav-item"><a class="nav-link" routerLink="/orders" routerLinkActive="active">Orders</a></li>
+  </ul>
+  @if (loadingService.loading()) {
+    <div class="spinner-border spinner-border-sm text-light" role="status"></div>
+  }
+</nav>

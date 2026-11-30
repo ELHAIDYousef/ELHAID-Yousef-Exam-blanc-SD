@@ -1,0 +1,17 @@
+<div class="container mt-4" style="max-width: 600px">
+  <h3>{{ id ? 'Edit customer' : 'New customer' }}</h3>
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  <form [formGroup]="form" (ngSubmit)="save()" class="card card-body">
+    <label class="form-label">Name</label>
+    <input class="form-control mb-2" formControlName="name" />
+    <label class="form-label">Address</label>
+    <input class="form-control mb-2" formControlName="address" />
+    <label class="form-label">Email</label>
+    <input class="form-control mb-2" formControlName="email" />
+    <label class="form-label">Phone</label>
+    <input class="form-control mb-3" formControlName="phone" />
+    <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+  </form>
+</div>
