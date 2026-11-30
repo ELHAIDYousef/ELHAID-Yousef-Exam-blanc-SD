@@ -112,3 +112,68 @@ classDiagram
 Queries: GetAllCustomersQuery, GetCustomerByIdQuery, GetAllCategoriesQuery, GetAllProductsQuery, GetProductByIdQuery, GetProductsByCategoryQuery, GetAllOrdersQuery, GetOrderByIdQuery, GetOrdersByCustomerQuery, WatchOrderQuery.
 
 Analytics: `OrderEvent(orderId, customerId, total, date)` on topic `orders`, aggregated per 5-second window and streamed on `/stats/orders`.
+
+## Ports
+
+| Component | Port |
+|---|---|
+| Angular | 4200 |
+| Keycloak | 8080 |
+| customer-service | 8081 |
+| inventory-service | 8082 |
+| order-service | 8083 |
+| analytics-service | 8084 |
+| discovery-service (Eureka) | 8761 |
+| gateway-service | 8888 |
+| config-service | 9999 |
+| Axon Server UI / gRPC | 8024 / 8124 |
+| Kafka / Zookeeper | 9092 / 2181 |
+| MySQL / phpMyAdmin | 3306 / 8090 |
+
+## Run everything with Docker
+
+```bash
+docker compose up -d --build
+```
+
+The first build is slow (Maven downloads). Wait until `docker compose ps` shows the services healthy, then open http://localhost:4200.
+
+## Run locally (development)
+
+1. Infrastructure: `docker compose up -d mysql phpmyadmin axon-server zookeeper kafka keycloak`
+2. Start in this order, each with `./mvnw spring-boot:run` inside its folder: `discovery-service`, `config-service`, `customer-service`, `inventory-service`, `order-service`, `analytics-service`, `gateway-service`.
+3. Frontend: `cd frontend-angular && npm install && npx ng serve`.
+
+Configuration comes from `config-repo/` through the config service. The profile is `dev` by default (`PROFILE=prod` to change it).
+
+## Users (Keycloak realm `exam-sd`)
+
+| User | Password | Roles |
+|---|---|---|
+| admin | admin123 | ADMIN, USER |
+| user1 | user123 | USER |
+
+Keycloak admin console: http://localhost:8080 (admin / admin).
+
+Access rules: `GET /query/**` needs USER or ADMIN. Customer and inventory commands need ADMIN. Creating an order, adding or removing lines and activating need USER or ADMIN. Changing an order status needs ADMIN.
+
+## Main endpoints (through the gateway, http://localhost:8888)
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /commands/customers/create | create a customer |
+| PUT | /commands/customers/update/{id} | update a customer |
+| GET | /query/customers, /query/customers/{id} | read customers |
+| POST | /commands/categories/create | create a category |
+| POST | /commands/products/create | create a product |
+| PUT | /commands/products/updatePrice/{id}, addStock/{id}, removeStock/{id}, updateState/{id} | change a product |
+| GET | /query/categories, /query/products, /query/products/{id}, /query/products/category/{id} | read inventory |
+| POST | /commands/orders/create | create an order |
+| PUT | /commands/orders/addLine/{id}, activate/{id}, updateStatus/{id} | order actions |
+| DELETE | /commands/orders/removeLine/{id}/{lineId} | remove a line |
+| GET | /query/orders, /query/orders/{id}, /query/orders/customer/{id} | read orders |
+| GET | /query/orders/watch/{id} | live order (SSE) |
+| GET | /stats/orders | orders per 5 seconds (SSE) |
+| GET | /commands/{customers,products,categories,orders}/events/{id} | events of one aggregate |
+
+Each business service also has Swagger at `/swagger-ui.html` on its own port.
