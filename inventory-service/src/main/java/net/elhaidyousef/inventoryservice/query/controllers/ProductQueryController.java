@@ -5,10 +5,13 @@ import net.elhaidyousef.inventoryservice.query.entities.Product;
 import net.elhaidyousef.inventoryservice.query.queries.*;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
 import org.axonframework.queryhandling.QueryGateway;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -30,7 +33,8 @@ public class ProductQueryController {
 
     @GetMapping("/{id}")
     public CompletableFuture<Product> productById(@PathVariable String id) {
-        return queryGateway.query(new GetProductByIdQuery(id), ResponseTypes.instanceOf(Product.class));
+        return queryGateway.query(new GetProductByIdQuery(id), ResponseTypes.optionalInstanceOf(Product.class))
+                .thenApply(result -> result.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found")));
     }
 
     @GetMapping("/category/{categoryId}")

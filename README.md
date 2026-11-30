@@ -144,7 +144,7 @@ The first build is slow (Maven downloads). Wait until `docker compose ps` shows 
 2. Start in this order, each with `./mvnw spring-boot:run` inside its folder: `discovery-service`, `config-service`, `customer-service`, `inventory-service`, `order-service`, `analytics-service`, `gateway-service`.
 3. Frontend: `cd frontend-angular && npm install && npx ng serve`.
 
-Configuration comes from `config-repo/` through the config service. The profile is `dev` by default (`PROFILE=prod` to change it).
+Configuration comes from the `config-repo/` folder of the GitHub repository, served by the config service (it works once the repository is pushed; the services start without it). The profile is `dev` by default (`PROFILE=prod` to change it).
 
 ## Users (Keycloak realm `exam-sd`)
 

@@ -7,8 +7,6 @@ x-service-env: &service-env
   KAFKA_SERVER: kafka:29092
   KEYCLOAK_JWK_URI: http://keycloak:8080/realms/exam-sd/protocol/openid-connect/certs
   KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/exam-sd/protocol/openid-connect/token
-  CUSTOMER_SERVICE_URL: http://customer-service:8081
-  INVENTORY_SERVICE_URL: http://inventory-service:8082
 
 services:
   mysql:
@@ -113,9 +111,6 @@ services:
     restart: on-failure
     environment:
       <<: *service-env
-      CONFIG_REPO: /config-repo
-    volumes:
-      - ./config-repo:/config-repo:ro
     ports:
       - "9999:9999"
     depends_on:
