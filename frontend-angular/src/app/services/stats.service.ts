@@ -1,18 +1,16 @@
 import { Injectable, NgZone, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import Keycloak from 'keycloak-js';
 import { OrderStats } from '../models/order-stats.model';
+import { sse } from './sse';
 
 @Injectable({ providedIn: 'root' })
 export class StatsService {
   private zone = inject(NgZone);
+  private keycloak = inject(Keycloak);
   private host = 'http://localhost:8888';
 
   watch(): Observable<OrderStats> {
-    return new Observable<OrderStats>((subscriber) => {
-      const source = new EventSource(`${this.host}/stats/orders`);
-      source.onmessage = (event) => this.zone.run(() => subscriber.next(JSON.parse(event.data)));
-      source.onerror = () => this.zone.run(() => subscriber.error('Connection lost'));
-      return () => source.close();
-    });
+    return sse<OrderStats>(`${this.host}/stats/orders`, this.keycloak, this.zone);
   }
 }
