@@ -18,6 +18,7 @@ import org.axonframework.spring.stereotype.Aggregate;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -26,6 +27,12 @@ import java.util.UUID;
  */
 @Aggregate
 public class OrderAggregate {
+    private static final Map<OrderStatus, Set<OrderStatus>> TRANSITIONS = Map.of(
+            OrderStatus.CREATED, Set.of(OrderStatus.CANCELLED),
+            OrderStatus.ACTIVATED, Set.of(OrderStatus.IN_PREPARATION, OrderStatus.CANCELLED),
+            OrderStatus.IN_PREPARATION, Set.of(OrderStatus.SHIPPED),
+            OrderStatus.SHIPPED, Set.of(OrderStatus.DELIVERED));
+
     @AggregateIdentifier
     private String orderId;
     private String customerId;
@@ -101,6 +108,57 @@ public class OrderAggregate {
     @EventSourcingHandler
     public void on(OrderLineRemovedEvent event) {
         orderLines.remove(event.getLineId());
+    }
+
+    @CommandHandler
+    public void handle(ActivateOrderCommand command, ProductRestClient productRestClient) {
+        if (status != OrderStatus.CREATED) {
+            throw new InvalidStatusTransitionException("Order " + orderId + " is " + status + " and cannot be activated");
+        }
+        if (orderLines.isEmpty()) {
+            throw new EmptyOrderException("Order " + orderId + " has no line");
+        }
+        Map<String, Integer> productQuantities = new HashMap<>();
+        double total = 0;
+        for (OrderLineMember line : orderLines.values()) {
+            productQuantities.merge(line.getProductId(), line.getQuantity(), Integer::sum);
+            total += line.getQuantity() * line.getUnitPrice() * (1 - line.getDiscount());
+        }
+        for (Map.Entry<String, Integer> entry : productQuantities.entrySet()) {
+            Product product;
+            try {
+                product = productRestClient.findProductById(entry.getKey());
+            } catch (FeignException.NotFound | FeignException.InternalServerError e) {
+                throw new ProductNotAvailableException("Product " + entry.getKey() + " not found");
+            }
+            if ("DISCONTINUED".equals(product.getState())) {
+                throw new ProductNotAvailableException("Product " + product.getName() + " is discontinued");
+            }
+            if (product.getStockQuantity() < entry.getValue()) {
+                throw new StockNotSufficientException("Not enough stock for product " + product.getName()
+                        + ": requested " + entry.getValue() + ", available " + product.getStockQuantity());
+            }
+        }
+        AggregateLifecycle.apply(new OrderActivatedEvent(command.getId(), customerId, total, productQuantities));
+    }
+
+    @EventSourcingHandler
+    public void on(OrderActivatedEvent event) {
+        this.status = OrderStatus.ACTIVATED;
+    }
+
+    @CommandHandler
+    public void handle(UpdateOrderStatusCommand command) {
+        OrderStatus target = command.getStatus();
+        if (target == null || !TRANSITIONS.getOrDefault(status, Set.of()).contains(target)) {
+            throw new InvalidStatusTransitionException("Cannot change order status from " + status + " to " + target);
+        }
+        AggregateLifecycle.apply(new OrderStatusUpdatedEvent(command.getId(), target));
+    }
+
+    @EventSourcingHandler
+    public void on(OrderStatusUpdatedEvent event) {
+        this.status = event.getStatus();
     }
 
     private void checkEditable() {

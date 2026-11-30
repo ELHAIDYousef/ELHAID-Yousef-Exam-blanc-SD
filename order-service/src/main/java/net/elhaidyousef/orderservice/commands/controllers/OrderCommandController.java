@@ -42,6 +42,16 @@ public class OrderCommandController {
         return commandGateway.send(new RemoveOrderLineCommand(id, lineId));
     }
 
+    @PutMapping("/activate/{id}")
+    public CompletableFuture<String> activate(@PathVariable String id) {
+        return commandGateway.send(new ActivateOrderCommand(id));
+    }
+
+    @PutMapping("/updateStatus/{id}")
+    public CompletableFuture<String> updateStatus(@PathVariable String id, @RequestBody UpdateOrderStatusRequestDTO request) {
+        return commandGateway.send(new UpdateOrderStatusCommand(id, request.getStatus()));
+    }
+
     @GetMapping("/events/{id}")
     public Stream<Object> eventStore(@PathVariable String id) {
         return eventStore.readEvents(id).asStream().map(Object.class::cast);
