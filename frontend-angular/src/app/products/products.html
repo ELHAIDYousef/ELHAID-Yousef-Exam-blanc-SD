@@ -1,0 +1,41 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Products</h3>
+    <a class="btn btn-primary" routerLink="/products/new"><i class="bi bi-plus-lg"></i> New product</a>
+  </div>
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  <table class="table table-striped bg-white">
+    <thead>
+      <tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>State</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (p of products$ | async; track p.id) {
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>{{ p.category?.name }}</td>
+          <td>{{ p.price | number: '1.2-2' }}</td>
+          <td>{{ p.stockQuantity }}</td>
+          <td>
+            <select class="form-select form-select-sm" (change)="updateState(p, $any($event.target).value)">
+              @for (s of states; track s) {
+                <option [value]="s" [selected]="s === p.state">{{ s }}</option>
+              }
+            </select>
+          </td>
+          <td>
+            <div class="input-group input-group-sm mb-1" style="max-width: 200px">
+              <input #q type="number" class="form-control" placeholder="Qty" />
+              <button class="btn btn-outline-success" (click)="addStock(p, q.value)">+ stock</button>
+            </div>
+            <div class="input-group input-group-sm" style="max-width: 200px">
+              <input #pr type="number" class="form-control" placeholder="Price" />
+              <button class="btn btn-outline-secondary" (click)="updatePrice(p, pr.value)">price</button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

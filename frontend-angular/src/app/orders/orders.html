@@ -1,0 +1,26 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Orders</h3>
+    <a class="btn btn-primary" routerLink="/orders/new"><i class="bi bi-plus-lg"></i> New order</a>
+  </div>
+  <table class="table table-striped bg-white">
+    <thead>
+      <tr><th>Date</th><th>Customer</th><th>Delivery</th><th>Lines</th><th>Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (o of orders$ | async; track o.id) {
+        <tr>
+          <td>{{ o.orderDate | date: 'short' }}</td>
+          <td>{{ o.customer?.name }}</td>
+          <td>{{ o.deliveryAddress }}</td>
+          <td>{{ o.lines.length }}</td>
+          <td>{{ o.total | number: '1.2-2' }}</td>
+          <td><span class="badge" [class]="'badge ' + badge(o.status)">{{ o.status }}</span></td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" [routerLink]="['/orders', o.id]"><i class="bi bi-eye"></i></a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

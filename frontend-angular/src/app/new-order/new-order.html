@@ -1,0 +1,49 @@
+<div class="container mt-4" style="max-width: 800px">
+  <h3>New order</h3>
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  <form [formGroup]="form" (ngSubmit)="save()" class="card card-body">
+    <label class="form-label">Customer</label>
+    <select class="form-select mb-2" formControlName="customerId">
+      <option value="">Choose a customer</option>
+      @for (c of customers$ | async; track c.id) {
+        <option [value]="c.id">{{ c.name }}</option>
+      }
+    </select>
+    <div class="row">
+      <div class="col-md-4">
+        <label class="form-label">Delivery date</label>
+        <input type="date" class="form-control mb-2" formControlName="deliveryDate" />
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Delivery address</label>
+        <input class="form-control mb-2" formControlName="deliveryAddress" />
+      </div>
+    </div>
+    <h5 class="mt-3">Lines</h5>
+    <div formArrayName="lines">
+      @for (line of lines.controls; track $index) {
+        <div class="row g-2 mb-2" [formGroupName]="$index">
+          <div class="col-md-6">
+            <select class="form-select" formControlName="productId">
+              <option value="">Choose a product</option>
+              @for (p of products$ | async; track p.id) {
+                <option [value]="p.id">{{ p.name }} ({{ p.price }}, stock {{ p.stockQuantity }})</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-2"><input type="number" class="form-control" placeholder="Qty" formControlName="quantity" /></div>
+          <div class="col-md-3"><input type="number" class="form-control" placeholder="Discount %" formControlName="discount" /></div>
+          <div class="col-md-1">
+            <button type="button" class="btn btn-outline-danger" (click)="removeLine($index)"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="mb-3">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="addLine()"><i class="bi bi-plus"></i> Add line</button>
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Create order</button>
+  </form>
+</div>

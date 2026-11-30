@@ -1,0 +1,53 @@
+<div class="container mt-4">
+  @if (order(); as o) {
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Order <small class="text-muted">{{ o.id }}</small></h3>
+      <span class="badge" [class]="live() ? 'bg-success' : 'bg-secondary'"><i class="bi bi-broadcast"></i> {{ live() ? 'live' : 'offline' }}</span>
+    </div>
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+    <div class="card card-body mb-3">
+      <div class="row">
+        <div class="col-md-3"><b>Status</b><br />{{ o.status }}</div>
+        <div class="col-md-3"><b>Customer</b><br />{{ o.customer?.name }}</div>
+        <div class="col-md-3"><b>Order date</b><br />{{ o.orderDate | date: 'short' }}</div>
+        <div class="col-md-3"><b>Delivery</b><br />{{ o.deliveryDate | date: 'mediumDate' }} - {{ o.deliveryAddress }}</div>
+      </div>
+      <div class="mt-3">
+        @if (o.status === 'CREATED') {
+          <button class="btn btn-primary me-2" (click)="activate()"><i class="bi bi-check2-circle"></i> Activate</button>
+        }
+        @if (nextStatus(); as next) {
+          <button class="btn btn-success me-2" (click)="changeStatus(next)">Move to {{ next }}</button>
+        }
+        @if (canCancel()) {
+          <button class="btn btn-outline-danger" (click)="changeStatus('CANCELLED')">Cancel order</button>
+        }
+      </div>
+    </div>
+    <table class="table table-striped bg-white">
+      <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Discount</th><th>Line total</th><th></th></tr></thead>
+      <tbody>
+        @for (l of o.lines; track l.id) {
+          <tr>
+            <td>{{ l.product?.name ?? l.productId }}</td>
+            <td>{{ l.quantity }}</td>
+            <td>{{ l.unitPrice | number: '1.2-2' }}</td>
+            <td>{{ l.discount * 100 }}%</td>
+            <td>{{ l.quantity * l.unitPrice * (1 - l.discount) | number: '1.2-2' }}</td>
+            <td class="text-end">
+              @if (o.status === 'CREATED') {
+                <button class="btn btn-sm btn-outline-danger" (click)="removeLine(l.id)"><i class="bi bi-trash"></i></button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot><tr><th colspan="4" class="text-end">Total</th><th colspan="2">{{ o.total | number: '1.2-2' }}</th></tr></tfoot>
+    </table>
+    <a routerLink="/orders">&laquo; Back to orders</a>
+  } @else {
+    <p>Loading order...</p>
+  }
+</div>

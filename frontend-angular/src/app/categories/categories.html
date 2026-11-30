@@ -1,0 +1,19 @@
+<div class="container mt-4">
+  <h3>Categories</h3>
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  <form [formGroup]="form" (ngSubmit)="save()" class="row g-2 mb-3">
+    <div class="col-md-4"><input class="form-control" placeholder="Name" formControlName="name" /></div>
+    <div class="col-md-6"><input class="form-control" placeholder="Description" formControlName="description" /></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit" [disabled]="form.invalid">Add</button></div>
+  </form>
+  <table class="table table-striped bg-white">
+    <thead><tr><th>Name</th><th>Description</th></tr></thead>
+    <tbody>
+      @for (c of categories$ | async; track c.id) {
+        <tr><td>{{ c.name }}</td><td>{{ c.description }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
