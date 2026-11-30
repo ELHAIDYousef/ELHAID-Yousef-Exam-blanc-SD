@@ -1,0 +1,36 @@
+package net.elhaidyousef.customerservice.query.controllers;
+
+import lombok.AllArgsConstructor;
+import net.elhaidyousef.customerservice.query.entities.Customer;
+import net.elhaidyousef.customerservice.query.queries.GetAllCustomersQuery;
+import net.elhaidyousef.customerservice.query.queries.GetCustomerByIdQuery;
+import org.axonframework.messaging.responsetypes.ResponseTypes;
+import org.axonframework.queryhandling.QueryGateway;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ *
+ * @author Yousef ELHAID
+ */
+@RestController
+@RequestMapping("/query/customers")
+@AllArgsConstructor
+public class CustomerQueryController {
+    private final QueryGateway queryGateway;
+
+    @GetMapping
+    public CompletableFuture<List<Customer>> customers() {
+        return queryGateway.query(new GetAllCustomersQuery(), ResponseTypes.multipleInstancesOf(Customer.class));
+    }
+
+    @GetMapping("/{id}")
+    public CompletableFuture<Customer> customerById(@PathVariable String id) {
+        return queryGateway.query(new GetCustomerByIdQuery(id), ResponseTypes.instanceOf(Customer.class));
+    }
+}
