@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live order stats</title>
+    <script src="smoothie.js"></script>
+    <style>
+        body { font-family: sans-serif; margin: 24px; }
+        .row { display: flex; gap: 24px; flex-wrap: wrap; }
+        .box { border: 1px solid #ccc; padding: 12px; border-radius: 6px; }
+        h2 { margin: 0 0 8px; font-size: 16px; }
+        #numbers { font-size: 18px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+<h1>Orders per 5 seconds</h1>
+<div id="numbers">Orders: <b id="count">0</b> | Total: <b id="total">0</b></div>
+<div class="row">
+    <div class="box"><h2>Number of orders</h2><canvas id="countChart" width="500" height="200"></canvas></div>
+    <div class="box"><h2>Total amount</h2><canvas id="totalChart" width="500" height="200"></canvas></div>
+</div>
+<script>
+    const countSeries = new TimeSeries();
+    const totalSeries = new TimeSeries();
+    const options = { millisPerPixel: 20, minValue: 0, grid: { strokeStyle: '#eee', verticalSections: 4 } };
+    const countChart = new SmoothieChart(options);
+    countChart.addTimeSeries(countSeries, { strokeStyle: 'rgb(0, 120, 255)', lineWidth: 3 });
+    countChart.streamTo(document.getElementById('countChart'), 1000);
+    const totalChart = new SmoothieChart(options);
+    totalChart.addTimeSeries(totalSeries, { strokeStyle: 'rgb(0, 160, 80)', lineWidth: 3 });
+    totalChart.streamTo(document.getElementById('totalChart'), 1000);
+
+    const source = new EventSource('/stats/orders');
+    source.onmessage = event => {
+        const stats = JSON.parse(event.data);
+        countSeries.append(Date.now(), stats.count);
+        totalSeries.append(Date.now(), stats.total);
+        document.getElementById('count').textContent = stats.count;
+        document.getElementById('total').textContent = stats.total.toFixed(2);
+    };
+</script>
+</body>
+</html>
