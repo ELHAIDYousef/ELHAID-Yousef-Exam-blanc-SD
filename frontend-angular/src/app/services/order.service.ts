@@ -1,12 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import Keycloak from 'keycloak-js';
 import { Order, OrderStatus } from '../models/order.model';
+import { sse } from './sse';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
   private http = inject(HttpClient);
   private zone = inject(NgZone);
+  private keycloak = inject(Keycloak);
   private host = 'http://localhost:8888';
 
   getOrders(): Observable<Order[]> {
@@ -38,11 +41,6 @@ export class OrderService {
   }
 
   watch(id: string): Observable<Order> {
-    return new Observable<Order>((subscriber) => {
-      const source = new EventSource(`${this.host}/query/orders/watch/${id}`);
-      source.onmessage = (event) => this.zone.run(() => subscriber.next(JSON.parse(event.data)));
-      source.onerror = () => this.zone.run(() => subscriber.error('Connection lost'));
-      return () => source.close();
-    });
+    return sse<Order>(`${this.host}/query/orders/watch/${id}`, this.keycloak, this.zone);
   }
 }
