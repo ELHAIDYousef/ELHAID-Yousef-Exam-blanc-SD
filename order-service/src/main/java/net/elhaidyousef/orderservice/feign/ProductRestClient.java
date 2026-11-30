@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * @author Yousef ELHAID
  */
-@FeignClient(name = "inventory-service", url = "${inventory.service.url}")
+@FeignClient(name = "inventory-service")
 public interface ProductRestClient {
     @GetMapping("/query/products/{id}")
     Product findProductById(@PathVariable("id") String id);

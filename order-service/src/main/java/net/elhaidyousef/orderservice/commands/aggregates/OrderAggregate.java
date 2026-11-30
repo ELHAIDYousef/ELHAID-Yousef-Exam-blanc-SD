@@ -53,7 +53,7 @@ public class OrderAggregate {
         }
         try {
             customerRestClient.findCustomerById(command.getCustomerId());
-        } catch (FeignException.NotFound | FeignException.InternalServerError e) {
+        } catch (FeignException.NotFound e) {
             throw new CustomerNotFoundException("Customer " + command.getCustomerId() + " not found");
         }
         AggregateLifecycle.apply(new OrderCreatedEvent(command.getId(), command.getCustomerId(), new Date(),
@@ -79,7 +79,7 @@ public class OrderAggregate {
         Product product;
         try {
             product = productRestClient.findProductById(command.getProductId());
-        } catch (FeignException.NotFound | FeignException.InternalServerError e) {
+        } catch (FeignException.NotFound e) {
             throw new ProductNotAvailableException("Product " + command.getProductId() + " not found");
         }
         if ("DISCONTINUED".equals(product.getState())) {
@@ -128,7 +128,7 @@ public class OrderAggregate {
             Product product;
             try {
                 product = productRestClient.findProductById(entry.getKey());
-            } catch (FeignException.NotFound | FeignException.InternalServerError e) {
+            } catch (FeignException.NotFound e) {
                 throw new ProductNotAvailableException("Product " + entry.getKey() + " not found");
             }
             if ("DISCONTINUED".equals(product.getState())) {

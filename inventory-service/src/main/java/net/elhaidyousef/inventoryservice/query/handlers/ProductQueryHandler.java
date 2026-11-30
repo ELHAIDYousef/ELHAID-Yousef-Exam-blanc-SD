@@ -8,6 +8,7 @@ import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  *
@@ -24,9 +25,8 @@ public class ProductQueryHandler {
     }
 
     @QueryHandler
-    public Product on(GetProductByIdQuery query) {
-        return productRepository.findById(query.getId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+    public Optional<Product> on(GetProductByIdQuery query) {
+        return productRepository.findById(query.getId());
     }
 
     @QueryHandler

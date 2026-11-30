@@ -6,10 +6,13 @@ import net.elhaidyousef.customerservice.query.queries.GetAllCustomersQuery;
 import net.elhaidyousef.customerservice.query.queries.GetCustomerByIdQuery;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
 import org.axonframework.queryhandling.QueryGateway;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -31,6 +34,7 @@ public class CustomerQueryController {
 
     @GetMapping("/{id}")
     public CompletableFuture<Customer> customerById(@PathVariable String id) {
-        return queryGateway.query(new GetCustomerByIdQuery(id), ResponseTypes.instanceOf(Customer.class));
+        return queryGateway.query(new GetCustomerByIdQuery(id), ResponseTypes.optionalInstanceOf(Customer.class))
+                .thenApply(result -> result.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found")));
     }
 }

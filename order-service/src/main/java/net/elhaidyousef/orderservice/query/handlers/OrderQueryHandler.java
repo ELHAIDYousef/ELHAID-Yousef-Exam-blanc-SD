@@ -10,6 +10,7 @@ import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  *
@@ -28,8 +29,8 @@ public class OrderQueryHandler {
     }
 
     @QueryHandler
-    public Order on(GetOrderByIdQuery query) {
-        return enrich(orderRepository.findById(query.getId()).orElseThrow(() -> new RuntimeException("Order not found")));
+    public Optional<Order> on(GetOrderByIdQuery query) {
+        return orderRepository.findById(query.getId()).map(this::enrich);
     }
 
     @QueryHandler
@@ -38,8 +39,8 @@ public class OrderQueryHandler {
     }
 
     @QueryHandler
-    public Order on(WatchOrderQuery query) {
-        return enrich(orderRepository.findById(query.getOrderId()).orElseThrow(() -> new RuntimeException("Order not found")));
+    public Optional<Order> on(WatchOrderQuery query) {
+        return orderRepository.findById(query.getOrderId()).map(this::enrich);
     }
 
     private Order enrich(Order order) {

@@ -9,6 +9,7 @@ import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  *
@@ -25,8 +26,7 @@ public class CustomerQueryHandler {
     }
 
     @QueryHandler
-    public Customer on(GetCustomerByIdQuery query) {
-        return customerRepository.findById(query.getId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+    public Optional<Customer> on(GetCustomerByIdQuery query) {
+        return customerRepository.findById(query.getId());
     }
 }
